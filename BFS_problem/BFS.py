@@ -1,10 +1,10 @@
 import networkx as nx
 import matplotlib.pyplot as plt
 
-# List of edges
+# Directed edge list
 edges = [
-    ('A', 'C'),
     ('A', 'B'),
+    ('A', 'C'),
     ('C', 'F'),
     ('C', 'B'),
     ('B', 'G'),
@@ -17,12 +17,13 @@ edges = [
     ('E', 'J'),
     ('E', 'K'),
     ('E', 'H'),
-    ('K', 'J'),
     ('E', 'G'),
+    ('K', 'J'),
+    ('G', 'A'),
 ]
 
-# Create the graph
-G = nx.Graph()
+# Create the directed graph
+G = nx.DiGraph()
 G.add_edges_from(edges)
 
 # Perform BFS traversal from node 'A'
@@ -36,19 +37,20 @@ while queue:
     if node not in visited:
         visited.add(node)
         bfs_nodes.append(node)
-        neighbors = sorted(G.neighbors(node))  # Sorting neighbors for alphabetical order
+        # Get neighbors sorted alphabetically
+        neighbors = sorted(G.neighbors(node))
         for neighbor in neighbors:
             if neighbor not in visited:
                 bfs_tree_edges.append((node, neighbor))
                 queue.append(neighbor)
 
-# Print BFS traversal result
+# Print BFS traversal order
 print("BFS Traversal Order:", bfs_nodes)
 
 # Draw the graph with BFS tree highlighted
 plt.figure(figsize=(8, 6))
 
-# Get positions for nodes
+# Get positions for nodes (use a layout for directed graphs)
 pos = nx.spring_layout(G, seed=42)
 
 # Draw all the edges in the graph
@@ -59,14 +61,16 @@ nx.draw(
     node_color="skyblue",
     font_size=12,
     font_weight="bold",
-    edge_color="lightgray"
+    edge_color="lightgray",
+    arrows=True
 )
 
-# Highlight the BFS tree edges
+# Highlight the BFS tree edges in red
 nx.draw_networkx_edges(
     G, pos, edgelist=bfs_tree_edges,
-    edge_color="red", width=2
+    edge_color="red", width=2, arrows=True
 )
 
-plt.title("Graph with BFS Traversal Highlighted")
+# Add title to the plot
+plt.title("Directed Graph with BFS Traversal Tree Highlighted")
 plt.show()
