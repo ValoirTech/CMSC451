@@ -1,6 +1,9 @@
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
+import java.awt.*;
 import java.io.*;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,9 +15,15 @@ import java.util.List;
  * @created 8 Nov 2025
  *
  * @summary This program will read
- * the benchmark result from a file
- * process the data and display the
- * result in a GUI table.
+ *  * the benchmark result from a file
+ *  * process the data and display the
+ *  * result in a GUI table.
+ *
+ *@cmodified 7 Dec 2025
+ *
+ * @updated the file to use metal feel look
+ * then align the columns shown
+ * in project one document.
  */
 
 public class ReportGenerator {
@@ -26,9 +35,10 @@ public class ReportGenerator {
                 e.printStackTrace();
             }
         });
-    } // end of main
+    }
 
     private void createAndShowGUI() throws IOException {
+
         // Choose file with JFileChooser
         JFileChooser chooser = new JFileChooser(".");
         chooser.setDialogTitle("Select Benchmark Result File");
@@ -50,14 +60,71 @@ public class ReportGenerator {
         }
 
         JTable table = new JTable(model);
-        JScrollPane scrollPane = new JScrollPane(table);
 
-        JFrame frame = new JFrame("Benchmark Report");
+        // Align the first column "Size" to the left
+        table.getColumnModel().getColumn(0).setCellRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public java.awt.Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                                    boolean hasFocus, int row, int column) {
+                JLabel label = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                label.setHorizontalAlignment(SwingConstants.LEFT);
+                return label;
+            }
+        });
+
+        // Create a DecimalFormat for Average Time to show 2 decimal places
+        DecimalFormat avgTimeFormat = new DecimalFormat("#,##0.00");
+
+        // Format and align all other columns to the right
+        for (int i = 1; i < columnNames.length; i++) {
+            table.getColumnModel().getColumn(i).setCellRenderer(new DefaultTableCellRenderer() {
+                @Override
+                public java.awt.Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                                        boolean hasFocus, int row, int column) {
+                    JLabel label = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                    label.setHorizontalAlignment(SwingConstants.RIGHT);
+
+                    // Format Avg Time to show 2 decimal places
+                    if (column == 3 && value instanceof Number) {
+                        label.setText(avgTimeFormat.format(((Number) value).doubleValue()));                            // Format Avg Time
+                    }
+                    // Add percentage sign for Coef Count and Coef Time
+                    else if (column == 2 && value instanceof Number) {
+                        label.setText(String.format("%.2f%%", ((Number) value).doubleValue()));                         // Coef Count in percentage
+                    } else if (column == 4 && value instanceof Number) {
+                        label.setText(String.format("%.2f%%", ((Number) value).doubleValue()));                         // Coef Time in percentage
+                    }
+
+                    return label;
+                }
+            });
+        }
+
+        // Enable grid lines for rows and columns
+        table.setShowGrid(true);
+        table.setShowHorizontalLines(true);
+        table.setShowVerticalLines(true);
+        table.setGridColor(java.awt.Color.BLACK);
+
+        // Create the frame and set the default title bar (with title aligned to the left by default)
+        JFrame frame = new JFrame();
+        frame.setTitle("Benchmark Report");                                                                             // Set the title of the window (aligned to the left by default)
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.add(scrollPane);
-        frame.setSize(600, 400);
+
+        frame.add(new JScrollPane(table), BorderLayout.CENTER);
+        frame.setSize(600, 270);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+
+        // Set Metal Look and Feel
+        try {
+            UIManager.setLookAndFeel("javax.swing.plaf.metal.MetalLookAndFeel");
+        } catch (ClassNotFoundException | InstantiationException | IllegalAccessException
+                 | UnsupportedLookAndFeelException e) {
+            e.printStackTrace();
+        }
+        // Apply the Metal look and feel updates
+        SwingUtilities.updateComponentTreeUI(frame);
     }
 
     /*
@@ -98,12 +165,13 @@ public class ReportGenerator {
             double avgTime = average(times);
             double coefTime = coefficientOfVariation(times, avgTime);
 
+            // Format the output to match the desired structure
             resultList.add(new String[]{
                     String.valueOf(size),
-                    String.format("%.2f", avgCount),
-                    String.format("%.2f%%", coefCount),
-                    String.format("%.2f", avgTime),
-                    String.format("%.2f%%", coefTime)
+                    String.format("%.2f", avgCount),                                                                    // Format Avg count as double
+                    String.format("%.2f%%", coefCount),                                                                 // Add percentage sign to Coef Count
+                    String.format("%.2f", avgTime),                                                                     // Format Avg Time as double
+                    String.format("%.2f%%", coefTime)                                                                   // Add percentage sign to Coef Time
             });
         }
 
